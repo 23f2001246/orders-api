@@ -63,10 +63,10 @@ def create_order(
 
 @app.get("/orders")
 def list_orders(
+    response: Response,
     limit: int = 10,
-    cursor: str = None,
+    cursor: str | None = None,
     x_client_id: str = Header("default", alias="X-Client-Id"),
-    response: Response
 ):
 
     # -------------------------
