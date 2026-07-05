@@ -4,7 +4,7 @@ from pydantic import BaseModel
 import time
 import uuid
 import base64
-
+from fastapi.responses import JSONResponse
 app = FastAPI()
 
 app.add_middleware(
@@ -83,8 +83,11 @@ def list_orders(
     ]
 
     if len(client_requests[x_client_id]) >= RATE_LIMIT:
-        response.headers["Retry-After"] = "10"
-        raise HTTPException(status_code=429, detail="Rate limit exceeded")
+        return JSONResponse(
+            status_code=429,
+            content={"detail": "Rate limit exceeded"},
+            headers={"Retry-After": "10"},
+        )
 
     client_requests[x_client_id].append(now)
 
