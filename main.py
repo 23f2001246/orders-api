@@ -41,37 +41,32 @@ idempotency_store = {}
 # -----------------------------
 client_requests = {}
 
-
-class OrderCreate(BaseModel):
-    item: str
-    quantity: int
-
+from fastapi import Body
 
 @app.post("/orders", status_code=201)
 def create_order(
-    order: OrderCreate,
     response: Response,
-    idempotency_key: str = Header(...)
+    idempotency_key: str = Header(..., alias="Idempotency-Key"),
+    order: dict = Body(default={})
 ):
     if idempotency_key in idempotency_store:
         return idempotency_store[idempotency_key]
 
     new_order = {
         "id": str(uuid.uuid4()),
-        "item": order.item,
-        "quantity": order.quantity,
+        "item": order.get("item"),
+        "quantity": order.get("quantity")
     }
 
     idempotency_store[idempotency_key] = new_order
     return new_order
 
-
 @app.get("/orders")
 def list_orders(
     limit: int = 10,
     cursor: str = None,
-    x_client_id: str = Header(...),
-    response: Response = None
+    x_client_id: str = Header("default", alias="X-Client-Id"),
+    response: Response
 ):
 
     # -------------------------
